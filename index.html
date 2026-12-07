@@ -132,9 +132,9 @@
           <p>Sample <i>t</i> uniformly from [0, 1] and <i>Y</i><sub>t</sub> from the training process. CGM compares the conditional target with the model using a Bregman divergence <i>D</i>. The model <i>F</i><sub>t</sub><sup>θ</sup> sees only (<i>t</i>, <i>X</i><sub>t</sub>).</p>
         </article>
         <article class="result">
-          <div class="result-heading"><span class="result-number">04</span><h3>Recover the marginal dynamics</h3></div>
+          <div class="result-heading"><span class="result-number">04</span><h3>Marginal generator matching (GM)</h3></div>
+          <p>GM compares with the marginal generator instead. The losses have equal gradients, so CGM learns the <i>X</i>-space generator using conditional targets. At inference, the model runs without <i>Y</i><sub>t</sub>.</p>
           <div class="equation equation-compact" aria-label="Gradient of the conditional generator matching objective equals gradient of the marginal generator matching objective">∇<sub>θ</sub> ℒ<sub>cgm</sub> = ∇<sub>θ</sub> ℒ<sub>gm</sub></div>
-          <p>Marginal generator matching (GM) compares with the marginal generator. The losses have equal gradients, so CGM learns the <i>X</i>-space generator using conditional targets. At inference, the model runs without <i>Y</i><sub>t</sub>.</p>
         </article>
       </div>
       <p class="theory-note">Under suitable regularity, integrability and uniqueness of the Kolmogorov forward equation, the optimal learned generator transports noise to data. <a href="https://arxiv.org/html/2605.20547v1#S3">Details in the paper, §3.</a></p>
