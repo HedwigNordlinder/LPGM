@@ -1,1 +1,94 @@
-Latent. Process. Generator. Matching.
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf8fa">
+  <meta name="description" content="Latent Process Generator Matching extends Generator Matching from static latent variables to evolving latent stochastic processes. Explore the framework and an interactive example.">
+  <meta property="og:title" content="Latent Process Generator Matching">
+  <meta property="og:description" content="From static latent variables to evolving latent processes. A general framework for learning generative dynamics.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://murrellgroup.github.io/LPGM/">
+  <link rel="canonical" href="https://murrellgroup.github.io/LPGM/">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="assets/styles.css">
+  <title>Latent Process Generator Matching</title>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header wrap">
+    <a class="wordmark" href="#" aria-label="LPGM home">
+      <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M4 23 11 10l10 12 7-14M4 23l13-6 11-9"/><circle cx="4" cy="23" r="2.5"/><circle cx="11" cy="10" r="2.5"/><circle cx="21" cy="22" r="2.5"/><circle cx="28" cy="8" r="2.5"/></svg><span>LPGM</span>
+    </a>
+    <nav aria-label="Main navigation"><a href="#framework">Framework</a><a href="#example">Example</a><a class="nav-github" href="https://github.com/MurrellGroup/LPGM">GitHub <span aria-hidden="true">↗</span></a></nav>
+  </header>
+  <main id="main">
+    <section class="hero wrap" aria-labelledby="project-title">
+      <p class="eyebrow"><span class="accent-dot" aria-hidden="true"></span>A general framework for generative modeling</p>
+      <h1 id="project-title">Latent Process<br>Generator Matching<span class="title-period">.</span></h1>
+      <p class="hero-description">From static latent variables<br class="mobile-break"> to <em>evolving latent processes.</em></p>
+      <div class="authors" aria-label="Authors"><span>Lukas Billera<sup>1*†</sup></span><span>Hedwig Nora Nordlinder<sup>1*</sup></span><span>Ben Murrell<sup>1,2</sup></span></div>
+      <p class="affiliations"><span><sup>1</sup> Karolinska Institutet</span><span><sup>2</sup> SciLifeLab</span></p>
+      <p class="author-notes">* Equal contribution <span aria-hidden="true">·</span> † Now at Chai Discovery</p>
+      <div class="hero-links">
+        <a class="button primary" href="assets/lpgm-poster.pdf">Read the poster <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 14 14 4M4 4h10v10"/></svg></a>
+        <a class="button secondary" href="#example">Explore an example <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 3v12m-5-5 5 5 5-5"/></svg></a>
+      </div>
+    </section>
+    <section id="framework" class="framework section wrap" aria-labelledby="framework-title">
+      <div class="section-intro">
+        <div><p class="eyebrow">The framework</p><h2 id="framework-title">Let the latent<br class="desktop-break"> process evolve.</h2></div>
+        <p class="section-summary">LPGM learns a marginal generator from tractable conditional paths, even when the latent information defining those paths changes over time.</p>
+      </div>
+      <div class="scope" aria-label="LPGM includes static, discrete, continuous and other latent processes">
+        <div class="scope-heading"><span class="scope-mark" aria-hidden="true">⊃</span> Latent Process Generator Matching <span class="scope-detail">Arbitrary main process · arbitrary latent process</span></div>
+        <div class="scope-columns">
+          <div class="scope-item"><p class="scope-kind">Static latent variables</p><h3>Generator Matching</h3><p>Flow Matching · Diffusion<br>Stochastic Interpolants</p></div>
+          <div class="scope-item"><p class="scope-kind">Discrete latent processes</p><h3>Edit Flows<br>Branching Flows</h3></div>
+          <div class="scope-item scope-open"><p class="scope-kind">Continuous &amp; other processes</p><h3>New generative<br>constructions <span aria-hidden="true">↗</span></h3></div>
+        </div>
+      </div>
+      <div class="results">
+        <article class="result">
+          <div class="result-heading"><span class="result-number">01</span><h3>Project the dynamics</h3></div>
+          <div class="equation" aria-label="X sub t equals Phi of Y sub t"><i>X</i><sub>t</sub> = Φ(<i>Y</i><sub>t</sub>)</div>
+          <p>The full process is only partly observed. Its projected generator satisfies the Kolmogorov forward equation for the observed probability path.</p>
+        </article>
+        <article class="result">
+          <div class="result-heading"><span class="result-number">02</span><h3>Match a tractable target</h3></div>
+          <div class="equation" aria-label="Gradient of the conditional generator matching objective equals gradient of the marginal generator matching objective">∇<sub>θ</sub> <i>L</i><sub>cgm</sub> = ∇<sub>θ</sub> <i>L</i><sub>gm</sub></div>
+          <p>Conditional and marginal generator-matching objectives have the same gradient, so training can use the tractable conditional generator.</p>
+        </article>
+      </div>
+      <p class="theory-note">These results assume suitable regularity and integrability. With uniqueness of the Kolmogorov forward equation’s solution, the optimal learned generator transports noise to data.</p>
+    </section>
+    <section id="example" class="example section" aria-labelledby="example-title">
+      <div class="wrap">
+        <div class="example-intro"><p class="eyebrow">One illustration</p><h2 id="example-title">Molecule generation<br class="mobile-break"> with fragment diffusion.</h2><p>Shared rotational diffusion encourages fragments to form, then assemble.</p></div>
+        <div class="demo" id="demo">
+          <div class="demo-controls" role="group" aria-label="Animation controls for both paths">
+            <button id="play-toggle" class="play-button" type="button" disabled aria-label="Play both paths"><svg class="play-symbol" viewBox="0 0 16 16" aria-hidden="true"><path d="m5 3 8 5-8 5z"/></svg><svg class="pause-symbol" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 3h3v10H4zm5 0h3v10H9z"/></svg><span data-play-label>Play</span></button>
+            <button id="restart" class="restart-button" type="button" disabled aria-label="Restart both paths from time zero" title="Restart"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 8a6 6 0 1 1 0 5M4 3v5h5"/></svg></button>
+            <label class="sr-only" for="timeline">Physical time for both paths</label>
+            <input id="timeline" type="range" min="0" max="1" step="0.0001" value="0.65" disabled aria-valuetext="t = 0.650">
+            <output id="time-readout" for="timeline">t = 0.650</output>
+          </div>
+          <div id="demo-status" class="demo-status" role="status">Interactive example loads as you scroll.</div>
+          <figure class="demo-panel conditional-panel">
+            <figcaption class="panel-heading"><div><p class="panel-kicker">Conditional paths</p><p class="panel-description">Fragment frames are the latent process.</p></div><span class="axes-legend" aria-label="Local frame axes: X red, Y green, Z blue"><span class="axis-x">X</span> / <span class="axis-y">Y</span> / <span class="axis-z">Z</span></span></figcaption>
+            <div class="molecule-viewport"><img id="conditional-preview" class="molecule-preview" src="assets/conditional-preview.webp" width="1200" height="400" loading="lazy" alt="A conditional molecule path with small atoms, fine bonds, and colored local fragment frames representing the latent process."><canvas id="conditional-canvas" aria-label="Interactive conditional paths with latent fragment frames"></canvas></div>
+          </figure>
+          <figure class="demo-panel generated-panel">
+            <figcaption class="panel-heading"><div><p class="panel-kicker">Generated sample</p><p class="panel-description">Learned marginal dynamics.</p></div><span class="inference-label">Inference</span></figcaption>
+            <div class="molecule-viewport"><img id="generated-preview" class="molecule-preview" src="assets/generated-preview.webp" width="1200" height="400" loading="lazy" alt="A generated molecule with small atoms and fine bonds, without any latent fragment frames."><canvas id="generated-canvas" aria-label="Interactive generated molecule without fragment frames"></canvas></div>
+          </figure>
+          <div class="demo-bottom"><span>Drag horizontally to rotate</span><a href="https://murrellgroup.github.io/LPGMviz/?method=fragment&amp;sample=sample_000001">Original visualization <span aria-hidden="true">↗</span></a></div>
+          <noscript><p class="no-script">Enable JavaScript to play the paths. The images show the selected example at t = 0.65.</p></noscript>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer wrap"><div><a class="footer-title" href="#">Latent Process Generator Matching</a><p>Karolinska Institutet · SciLifeLab</p></div><div class="footer-links"><a href="assets/lpgm-poster.pdf">Poster <span aria-hidden="true">↗</span></a><a href="https://github.com/MurrellGroup/LPGM">GitHub <span aria-hidden="true">↗</span></a></div></footer>
+  <script type="module" src="assets/site.js"></script>
+</body>
+</html>
