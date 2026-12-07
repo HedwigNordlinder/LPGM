@@ -74,9 +74,10 @@ h2 { color: var(--plum); font-size: 37px; line-height: 1.14; font-weight: 500; l
 .equation sub { font-size: .53em; }
 .equation-compact { font-size: 22px; }
 .equation sup { margin-left: 0; }
-.equation sup sub { font-size: .75em; }
+.equation sup sub, .equation sub sub { font-size: .75em; }
 .result p { margin: 0; max-width: 425px; color: #786b7a; font-size: 16px; line-height: 1.7; }
 .theory-note { margin: 28px 0 0; color: #8b7d8c; font-size: 13px; line-height: 1.7; }
+.theory-note a { text-decoration: underline; text-underline-offset: .15em; }
 .example { background: #f1ecf1; border-top: 1px solid #e7dee6; border-bottom: 1px solid #e4dbe3; }
 .example-intro { max-width: 840px; margin: 0 auto 34px; }
 .viz-stack { max-width: 840px; margin-inline: auto; }

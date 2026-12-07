@@ -11,7 +11,7 @@
   <meta property="og:url" content="https://hedwignordlinder.github.io/LPGM/">
   <link rel="canonical" href="https://hedwignordlinder.github.io/LPGM/">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-  <link rel="stylesheet" href="assets/styles.css?v=4">
+  <link rel="stylesheet" href="assets/styles.css?v=5">
   <title>Latent Process Generator Matching</title>
 </head>
 <body>
@@ -119,25 +119,26 @@
         <article class="result">
           <div class="result-heading"><span class="result-number">01</span><h3>Construct the training path</h3></div>
           <div class="equation" aria-label="X sub t equals Phi of Y sub t"><i>X</i><sub>t</sub> = Φ(<i>Y</i><sub>t</sub>)</div>
-          <p><i>Y</i><sub>t</sub> is the latent process used during training. The map Φ gives <i>X</i><sub>t</sub>, the projected training target in data space. We choose this construction so <i>X</i><sub>0</sub> is noise and <i>X</i><sub>1</sub> follows the data distribution.</p>
+          <p><i>Y</i><sub>t</sub> is the latent Markov process used during training. The map Φ gives <i>X</i><sub>t</sub>, the projected training path in data space. We choose this construction so <i>X</i><sub>0</sub> is noise and <i>X</i><sub>1</sub> follows the data distribution.</p>
         </article>
         <article class="result">
           <div class="result-heading"><span class="result-number">02</span><h3>Relate the two generators</h3></div>
-          <div class="equation equation-compact" aria-label="F sub t of x equals the conditional expectation of F sub t superscript Y sub t of x, given X sub t equals x"><i>F</i><sub>t</sub>(<i>x</i>) = 𝔼[<i>F</i><sub>t</sub><sup><i>Y</i><sub>t</sub></sup>(<i>x</i>) | <i>X</i><sub>t</sub> = <i>x</i>]</div>
-          <p>A generator specifies infinitesimal dynamics. <i>W</i><sub>t</sub> governs <i>Y</i><sub>t</sub> in <i>Y</i>-space. Projecting its dynamics gives the tractable conditional generator target <i>F</i><sub>t</sub><sup><i>Y</i><sub>t</sub></sup>. Averaging over latent states consistent with <i>x</i> gives the marginal generator <i>F</i><sub>t</sub>(<i>x</i>) in <i>X</i>-space.</p>
+          <div class="equation equation-compact" aria-label="L sub t acting on f at x equals the conditional expectation of W sub t acting on f composed with Phi at Y sub t, given X sub t equals x"><i>L</i><sub>t</sub><i>f</i>(<i>x</i>) = 𝔼[<i>W</i><sub>t</sub>(<i>f</i> ∘ Φ)(<i>Y</i><sub>t</sub>) | <i>X</i><sub>t</sub> = <i>x</i>]</div>
+          <p>A generator describes infinitesimal dynamics. <i>W</i><sub>t</sub> acts in <i>Y</i>-space; <i>L</i><sub>t</sub> is the marginal generator in <i>X</i>-space. For a test function <i>f</i>, this relation averages over latent states given <i>X</i><sub>t</sub> = <i>x</i>. Computing that conditional average is generally intractable.</p>
         </article>
         <article class="result">
-          <div class="result-heading"><span class="result-number">03</span><h3>Learn the generator in X-space</h3></div>
-          <div class="equation equation-compact" aria-label="The conditional loss is the expected Bregman divergence between the conditional projected generator target and the learned generator, both evaluated at X sub t"><i>L</i><sub>cgm</sub>(θ) = 𝔼[<i>D</i>(<i>F</i><sub>t</sub><sup><i>Y</i><sub>t</sub></sup>(<i>X</i><sub>t</sub>), <i>F</i><sub>t</sub><sup>θ</sup>(<i>X</i><sub>t</sub>))]</div>
-          <p>The model <i>F</i><sub>t</sub><sup>θ</sup> takes only time <i>t</i> and the projected state <i>X</i><sub>t</sub>. The loss compares its prediction with the conditional projected generator using a Bregman divergence <i>D</i>, averaged over uniformly sampled times and corresponding latent states.</p>
+          <div class="result-heading"><span class="result-number">03</span><h3>Build learning targets from W<sub>t</sub></h3></div>
+          <div class="equation equation-compact" aria-label="W sub t acting on f composed with Phi at y equals the inner product of K sub t x acting on f and the conditional parameter target F sub t superscript y at x"><i>W</i><sub>t</sub>(<i>f</i> ∘ Φ)(<i>y</i>) = ⟨<i>K</i><sub>t,x</sub><i>f</i>, <i>F</i><sub>t</sub><sup><i>y</i></sup>(<i>x</i>)⟩</div>
+          <p>For a sampled latent state <i>y</i>, set <i>x</i> = Φ(<i>y</i>). When this action admits a compatible linear parametrisation, <i>W</i><sub>t</sub> can supply a computable target <i>F</i><sub>t</sub><sup><i>y</i></sup>(<i>x</i>). The structural part <i>K</i><sub>t,x</sub> must depend only on (<i>t</i>, <i>x</i>); the target may depend on <i>y</i>.</p>
         </article>
         <article class="result">
-          <div class="result-heading"><span class="result-number">04</span><h3>Recover the marginal dynamics</h3></div>
-          <div class="equation" aria-label="Gradient of the conditional generator matching objective equals gradient of the marginal generator matching objective">∇<sub>θ</sub> <i>L</i><sub>cgm</sub> = ∇<sub>θ</sub> <i>L</i><sub>gm</sub></div>
-          <p><i>L</i><sub>gm</sub> would compare the model with the generally intractable marginal generator <i>F</i><sub>t</sub>. Its gradient equals that of the tractable loss <i>L</i><sub>cgm</sub>, so both train the same model. At inference, the learned generator evolves samples in <i>X</i>-space without the latent process.</p>
+          <div class="result-heading"><span class="result-number">04</span><h3>Learn the generator in X-space</h3></div>
+          <div class="equation equation-compact" aria-label="The conditional loss is the expected Bregman divergence between the conditional parameter target and the network prediction, both evaluated at X sub t">ℒ<sub>cgm</sub>(θ) = 𝔼[<i>D</i><sub>t,X<sub>t</sub></sub>(<i>F</i><sub>t</sub><sup><i>Y</i><sub>t</sub></sup>(<i>X</i><sub>t</sub>), <i>F</i><sub>t</sub><sup>θ</sup>(<i>X</i><sub>t</sub>))]</div>
+          <p>The network <i>F</i><sub>t</sub><sup>θ</sup>(<i>x</i>) learns the parameters of <i>L</i><sub>t</sub> using only (<i>t</i>, <i>x</i>). Training averages a Bregman divergence <i>D</i> over sampled times and latent states. Its gradient equals that of matching the marginal target <i>F</i><sub>t</sub>(<i>x</i>) = 𝔼[<i>F</i><sub>t</sub><sup><i>Y</i><sub>t</sub></sup>(<i>x</i>) | <i>X</i><sub>t</sub> = <i>x</i>], without computing that average.</p>
+          <div class="equation equation-compact" aria-label="Gradient of the conditional generator matching objective equals gradient of the marginal generator matching objective">∇<sub>θ</sub> ℒ<sub>cgm</sub> = ∇<sub>θ</sub> ℒ<sub>gm</sub></div>
         </article>
       </div>
-      <p class="theory-note">Under suitable regularity and integrability, <i>F</i><sub>t</sub> satisfies the Kolmogorov forward equation for the time marginals of <i>X</i><sub>t</sub>. If this equation has a unique solution, recovering <i>F</i><sub>t</sub> gives a process that transports noise to data.</p>
+      <p class="theory-note">Under the paper’s regularity, integrability and Kolmogorov forward equation uniqueness assumptions, recovering <i>L</i><sub>t</sub> reproduces the one-time marginals of <i>X</i><sub>t</sub>. Generation then runs in <i>X</i>-space alone, from noise to data. <a href="https://arxiv.org/html/2605.20547v1#S3">Theory and assumptions in the paper, §3.</a></p>
     </section>
     <section id="example" class="example section" aria-labelledby="example-title">
       <div class="wrap">
