@@ -127,7 +127,7 @@ async function initialize() {
       method: 'fragment', t: state.t, playing: state.playing, visible: state.visible,
       playbackSeconds: PLAYBACK_SECONDS, orientation: state.orientation.toArray(),
       views: state.views.map(view => ({
-        kind: view.kind, frames: view.meta.frames, frame: view.left,
+        kind: view.kind, rendererKind: view.renderer.kind, frames: view.meta.frames, frame: view.left,
         frameNext: view.right, mix: view.mix, axisCount: view.arrows.length,
         recordedTime: view.meta.times[view.left],
         atomCount: view.atoms.length, bondCount: view.bonds.length,
@@ -156,8 +156,138 @@ async function initialize() {
     return new Float32Array(await response.arrayBuffer());
   }
 
+  // Canvas2D uses the very same updated 3D positions and SO(3) frames as WebGL.
+  // Only rasterization changes: a depth-sorted orthographic projection draws
+  // the poster's small dots, fine bonds and RGB axes without requiring a GPU.
+  function softwareRenderer(canvas) {
+    const context = canvas.getContext('2d', {alpha: false});
+    if (!context) throw new Error('This browser cannot create an interactive drawing surface.');
+    let pixelRatio = 1;
+    let width = canvas.clientWidth || 1;
+    let height = canvas.clientHeight || 1;
+    const transformed = new THREE.Vector3();
+    const axisPoint = new THREE.Vector3();
+    canvas.dataset.rendererKind = 'canvas2d';
+    return {
+      kind: 'canvas2d',
+      setPixelRatio(value) { pixelRatio = value; },
+      getPixelRatio() { return pixelRatio; },
+      setClearColor() {},
+      setSize(w, h) {
+        width = w;
+        height = h;
+        canvas.width = Math.round(width * pixelRatio);
+        canvas.height = Math.round(height * pixelRatio);
+      },
+      render(scene, camera) {
+        const view = scene.userData.lpgmView;
+        const scale = width / (camera.right - camera.left);
+        function project(point) {
+          transformed.copy(point).applyQuaternion(view.root.quaternion);
+          return {
+            x: (transformed.x - camera.left) * scale,
+            y: (camera.top - transformed.y) * scale,
+            z: transformed.z,
+          };
+        }
+        const shapes = [];
+        function line(a, b, thickness, appearance) {
+          if (appearance.opacity <= 0) return;
+          shapes.push({type: 'line', order: 0, z: (a.z + b.z) / 2, a, b,
+            thickness: Math.max(.55, thickness * scale),
+            color: `#${appearance.color.getHexString()}`, opacity: appearance.opacity});
+        }
+        const atoms = view.atoms.map(atom => project(atom.position));
+        for (const bond of view.bonds) {
+          const a = atoms[bond.a];
+          const b = atoms[bond.b];
+          const middle = {x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, z: (a.z + b.z) / 2};
+          if (bond.first.visible) line(a, middle, 2 * bond.first.scale.x, bond.first.material);
+          if (bond.second.visible) line(middle, b, 2 * bond.second.scale.x, bond.second.material);
+        }
+        for (let i = 0; i < view.atoms.length; i++) {
+          const atom = view.atoms[i];
+          shapes.push({type: 'atom', order: 2, ...atoms[i],
+            radius: atom.scale.x * scale, color: `#${atom.material.color.getHexString()}`, opacity: 1});
+        }
+        // The generated view has an empty arrows array by construction.
+        for (const arrow of view.arrows) {
+          const start = project(arrow.origin);
+          const base = project(axisPoint.copy(arrow.origin).addScaledVector(arrow.direction, 1.55));
+          const end = project(axisPoint.copy(arrow.origin).addScaledVector(arrow.direction, 1.82));
+          line(start, base, 2 * arrow.shaft.scale.x, arrow.shaft.material);
+          shapes.push({type: 'tip', order: 1, z: (base.z + end.z) / 2, base, end,
+            radius: arrow.tip.scale.x * scale,
+            color: `#${arrow.tip.material.color.getHexString()}`, opacity: 1});
+        }
+        shapes.sort((a, b) => a.z - b.z || a.order - b.order);
+        context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+        context.globalAlpha = 1;
+        context.fillStyle = '#ffffff';
+        context.fillRect(0, 0, width, height);
+        context.lineCap = 'round';
+        context.lineJoin = 'round';
+        for (const shape of shapes) {
+          context.globalAlpha = shape.opacity;
+          context.fillStyle = shape.color;
+          context.strokeStyle = shape.color;
+          context.beginPath();
+          if (shape.type === 'line') {
+            context.lineWidth = shape.thickness;
+            context.moveTo(shape.a.x, shape.a.y);
+            context.lineTo(shape.b.x, shape.b.y);
+            context.stroke();
+          } else if (shape.type === 'atom') {
+            context.arc(shape.x, shape.y, shape.radius, 0, 2 * Math.PI);
+            context.fill();
+          } else {
+            const dx = shape.end.x - shape.base.x;
+            const dy = shape.end.y - shape.base.y;
+            const length = Math.hypot(dx, dy);
+            if (length < .01) {
+              context.arc(shape.end.x, shape.end.y, shape.radius, 0, 2 * Math.PI);
+            } else {
+              const x = -dy * shape.radius / length;
+              const y = dx * shape.radius / length;
+              context.moveTo(shape.end.x, shape.end.y);
+              context.lineTo(shape.base.x + x, shape.base.y + y);
+              context.lineTo(shape.base.x - x, shape.base.y - y);
+              context.closePath();
+            }
+            context.fill();
+          }
+        }
+        context.globalAlpha = 1;
+      },
+      dispose() {},
+    };
+  }
+
+  function makeRenderer(item) {
+    let context;
+    try {
+      if (typeof WebGL2RenderingContext !== 'undefined') {
+        context = item.canvas.getContext('webgl2', {antialias: true, alpha: false});
+      }
+    } catch { /* Canvas2D also supports browsers that deny graphics contexts. */ }
+    if (context) {
+      try {
+        const renderer = new THREE.WebGLRenderer({canvas: item.canvas, context, antialias: true, alpha: false});
+        renderer.kind = 'webgl';
+        item.canvas.dataset.rendererKind = 'webgl';
+        return renderer;
+      } catch {
+        // A canvas that acquired WebGL cannot subsequently acquire Canvas2D.
+        const replacement = item.canvas.cloneNode(false);
+        item.canvas.replaceWith(replacement);
+        item.canvas = replacement;
+      }
+    }
+    return softwareRenderer(item.canvas);
+  }
+
   function makeView(item, record, data) {
-    const renderer = new THREE.WebGLRenderer({canvas: item.canvas, antialias: true, alpha: false});
+    const renderer = makeRenderer(item);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setClearColor(0xffffff, 1);
@@ -172,6 +302,7 @@ async function initialize() {
       ...item, ...data, record, renderer, scene, root, camera,
       atoms: [], bonds: [], arrows: [], left: 0, right: 0, mix: 0,
     };
+    scene.userData.lpgmView = view;
     for (let atom = 0; atom < record.atom_count; atom++) {
       const mesh = new THREE.Mesh(sphere, material(record.fragment_ids[atom]));
       mesh.scale.setScalar(.17 * (ATOM_SCALES[data.meta.final_labels[atom]] || 1));
@@ -300,6 +431,8 @@ async function initialize() {
       view.camera.bottom = -visibleHeight / 2;
       view.camera.updateProjectionMatrix();
       updateView(view);
+      view.canvas.dataset.frameAxisCount = String(view.arrows.length);
+      view.canvas.dataset.time = String(state.t);
       view.renderer.render(view.scene, view.camera);
     }
     updateControls();

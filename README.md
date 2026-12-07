@@ -28,7 +28,7 @@ Open `http://localhost:8000/`. Serve through HTTP so browser ES modules and bina
 
 The page uses only **`fragment / sample_000001`** from source revision [`950486834fff2a402a4f2c9b054f98dd6ac538a5`](https://github.com/MurrellGroup/LPGMviz/commit/950486834fff2a402a4f2c9b054f98dd6ac538a5).
 
-`assets/site.js` imports the visualization only when the example approaches the viewport. Static preview images remain visible until the interactive view is ready and also provide a fallback when JavaScript or WebGL is unavailable. There is no gallery iframe, complete manifest, sample selector, Brownian-method download, or prefetching of additional examples.
+`assets/site.js` imports the visualization only when the example approaches the viewport. Static preview images remain visible until the interactive view is ready and also provide a fallback when JavaScript or the trajectory data is unavailable. When WebGL is unavailable, an interactive Canvas2D renderer uses the same coordinates, rotations, physical time and controls. There is no gallery iframe, complete manifest, sample selector, Brownian-method download, or prefetching of additional examples.
 
 Only the following sample files are fetched:
 

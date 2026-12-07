@@ -8,7 +8,7 @@ async function loadExample() {
   loading = (async () => {
     status.textContent = 'Loading interactive example…';
     try {
-      const { initDemo } = await import('./demo.js');
+      const { initDemo } = await import('./demo.js?v=2');
       const result = await initDemo();
       if (result?.ready === false) throw result.error || new Error('Example unavailable');
     } catch (error) {
