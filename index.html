@@ -11,7 +11,7 @@
   <meta property="og:url" content="https://murrellgroup.github.io/LPGM/">
   <link rel="canonical" href="https://murrellgroup.github.io/LPGM/">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-  <link rel="stylesheet" href="assets/styles.css?v=3">
+  <link rel="stylesheet" href="assets/styles.css?v=5">
   <title>Latent Process Generator Matching</title>
 </head>
 <body>
@@ -105,7 +105,7 @@
     <section id="framework" class="framework section wrap" aria-labelledby="framework-title">
       <div class="section-intro">
         <h2 id="framework-title">The framework</h2>
-        <p class="section-summary">LPGM learns a marginal generator from tractable conditional paths, even when the latent information defining those paths changes over time.</p>
+        <p class="section-summary">LPGM uses a latent process during training to construct a probability path from noise to data. The model learns a generator in data space to reproduce its time marginals.</p>
       </div>
       <div class="scope" aria-label="LPGM includes static, discrete, continuous and other latent processes">
         <div class="scope-heading"><svg class="scope-mark" viewBox="0 0 22 22" aria-hidden="true"><path d="M4 4h7a7 7 0 0 1 0 14H4"/></svg> Latent Process Generator Matching <span class="scope-detail">Arbitrary main process · arbitrary latent process</span></div>
@@ -117,17 +117,27 @@
       </div>
       <div class="results">
         <article class="result">
-          <div class="result-heading"><span class="result-number">01</span><h3>Project the dynamics</h3></div>
+          <div class="result-heading"><span class="result-number">01</span><h3>Construct the training path</h3></div>
           <div class="equation" aria-label="X sub t equals Phi of Y sub t"><i>X</i><sub>t</sub> = Φ(<i>Y</i><sub>t</sub>)</div>
-          <p>The full process is only partly observed. Its projected generator satisfies the Kolmogorov forward equation for the observed probability path.</p>
+          <p><i>Y</i><sub>t</sub> is the latent process used during training. The map Φ gives <i>X</i><sub>t</sub>, the projected training target in data space, with noise at <i>t</i> = 0 and the data distribution at <i>t</i> = 1.</p>
         </article>
         <article class="result">
-          <div class="result-heading"><span class="result-number">02</span><h3>Match a tractable target</h3></div>
-          <div class="equation" aria-label="Gradient of the conditional generator matching objective equals gradient of the marginal generator matching objective">∇<sub>θ</sub> <i>L</i><sub>cgm</sub> = ∇<sub>θ</sub> <i>L</i><sub>gm</sub></div>
-          <p>Conditional and marginal generator-matching objectives have the same gradient, so training can use the tractable conditional generator.</p>
+          <div class="result-heading"><span class="result-number">02</span><h3>Relate the two generators</h3></div>
+          <div class="equation equation-compact" aria-label="F sub t of x equals the conditional expectation of F sub t superscript Y sub t of x, given X sub t equals x"><i>F</i><sub>t</sub>(<i>x</i>) = 𝔼[<i>F</i><sub>t</sub><sup><i>Y</i><sub>t</sub></sup>(<i>x</i>) | <i>X</i><sub>t</sub> = <i>x</i>]</div>
+          <p>A generator specifies infinitesimal dynamics. The <i>Y</i>-space generator <i>W</i><sub>t</sub> describes dynamics conditional on <i>Y</i><sub>t</sub>. Projecting these gives the conditional generator target <i>F</i><sub>t</sub><sup><i>Y</i><sub>t</sub></sup>. Averaging over latent states consistent with <i>X</i><sub>t</sub> = <i>x</i> gives the marginal generator <i>F</i><sub>t</sub>(<i>x</i>) in <i>X</i>-space.</p>
+        </article>
+        <article class="result">
+          <div class="result-heading"><span class="result-number">03</span><h3>Conditional generator matching (CGM)</h3></div>
+          <div class="equation equation-compact" aria-label="The CGM loss averages the Bregman divergence between the conditional target and the model over time and the latent training process">ℒ<sub>cgm</sub>(θ) = 𝔼<sub>t,Y<sub>t</sub></sub>[<i>D</i><sub>t,X<sub>t</sub></sub>(<i>F</i><sub>t</sub><sup><i>Y</i><sub>t</sub></sup>(<i>X</i><sub>t</sub>), <i>F</i><sub>t</sub><sup>θ</sup>(<i>X</i><sub>t</sub>))]</div>
+          <p>Sample <i>t</i> uniformly from [0, 1] and <i>Y</i><sub>t</sub> from the training process. CGM compares the conditional target with the model using a Bregman divergence <i>D</i>. The model <i>F</i><sub>t</sub><sup>θ</sup> sees only (<i>t</i>, <i>X</i><sub>t</sub>).</p>
+        </article>
+        <article class="result">
+          <div class="result-heading"><span class="result-number">04</span><h3>Marginal generator matching (GM)</h3></div>
+          <p>GM compares with the marginal generator instead. The losses have equal gradients, so CGM learns the <i>X</i>-space generator using conditional targets. At inference, the model runs without <i>Y</i><sub>t</sub>.</p>
+          <div class="equation equation-compact" aria-label="Gradient of the conditional generator matching objective equals gradient of the marginal generator matching objective">∇<sub>θ</sub> ℒ<sub>cgm</sub> = ∇<sub>θ</sub> ℒ<sub>gm</sub></div>
         </article>
       </div>
-      <p class="theory-note">These results assume suitable regularity and integrability. With uniqueness of the Kolmogorov forward equation’s solution, the optimal learned generator transports noise to data.</p>
+      <p class="theory-note">Under suitable regularity, integrability and uniqueness of the Kolmogorov forward equation, the optimal learned generator transports noise to data. <a href="https://arxiv.org/html/2605.20547v1#S3">Details in the paper, §3.</a></p>
     </section>
     <section id="example" class="example section" aria-labelledby="example-title">
       <div class="wrap">

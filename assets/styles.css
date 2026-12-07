@@ -66,14 +66,18 @@ h2 { color: var(--plum); font-size: 37px; line-height: 1.14; font-weight: 500; l
 .scope-item p:last-child:not(.scope-kind) { margin: 8px 0 0; font-size: 13px; line-height: 1.65; color: #897583; }
 .scope-open h3 { color: var(--plum); }
 .scope-open h3 span { font-size: 15px; margin-left: 8px; color: #a45a8b; }
-.results { display: grid; grid-template-columns: 1fr 1fr; gap: 66px; margin-top: 39px; }
+.results { display: grid; grid-template-columns: 1fr 1fr; gap: 32px 66px; margin-top: 39px; }
 .result-heading { display: flex; align-items: center; gap: 10px; }
 .result-number { color: #aa7a9b; font-size: 10px; font-variant-numeric: tabular-nums; }
 .result h3 { margin: 0; color: #4f354a; font-size: 16px; font-weight: 500; letter-spacing: -.015em; }
 .equation { color: var(--plum); font-family: Georgia, "Times New Roman", serif; font-size: 26px; line-height: 1.7; margin: 12px 0 8px; }
 .equation sub { font-size: .53em; }
+.equation-compact { font-size: 22px; }
+.equation sup { margin-left: 0; }
+.equation sup sub, .equation sub sub { font-size: .75em; }
 .result p { margin: 0; max-width: 425px; color: #786b7a; font-size: 16px; line-height: 1.7; }
 .theory-note { margin: 28px 0 0; color: #8b7d8c; font-size: 13px; line-height: 1.7; }
+.theory-note a { text-decoration: underline; text-underline-offset: .15em; }
 .example { background: #f1ecf1; border-top: 1px solid #e7dee6; border-bottom: 1px solid #e4dbe3; }
 .example-intro { max-width: 840px; margin: 0 auto 34px; }
 .viz-stack { max-width: 840px; margin-inline: auto; }
@@ -180,6 +184,7 @@ input[type="range"]::-moz-range-thumb { width: 9px; height: 9px; border: 2px sol
   .result + .result { padding-top: 25px; border-top: 1px solid #e8dfe7; }
   .result h3 { font-size: 14px; }
   .equation { margin: 9px 0 7px; font-size: 25px; }
+  .equation-compact { font-size: clamp(17px, 4.5vw, 22px); }
   .result p { font-size: 14px; max-width: none; }
   .theory-note { margin-top: 24px; font-size: 12px; }
   .example h2 { font-size: 27px; line-height: 1.2; }
