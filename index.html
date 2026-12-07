@@ -11,7 +11,7 @@
   <meta property="og:url" content="https://murrellgroup.github.io/LPGM/">
   <link rel="canonical" href="https://murrellgroup.github.io/LPGM/">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-  <link rel="stylesheet" href="assets/styles.css?v=2">
+  <link rel="stylesheet" href="assets/styles.css?v=3">
   <title>Latent Process Generator Matching</title>
 </head>
 <body>
@@ -27,9 +27,9 @@
       <p class="eyebrow"><span class="accent-dot" aria-hidden="true"></span>A general framework for generative modeling</p>
       <h1 id="project-title">Latent Process<br>Generator Matching<span class="title-period">.</span></h1>
       <p class="hero-description">From static latent variables<br class="mobile-break"> to <em>evolving latent processes.</em></p>
-      <div class="authors" aria-label="Authors"><span>Lukas Billera<sup>1*†</sup></span><span>Hedwig Nora Nordlinder<sup>1*</sup></span><span>Ben Murrell<sup>1,2</sup></span></div>
+      <div class="authors" aria-label="Authors"><span>Lukas Billera<sup>1*</sup></span><span>Hedwig Nora Nordlinder<sup>1*</sup></span><span>Ben Murrell<sup>1,2</sup></span></div>
       <p class="affiliations"><span><sup>1</sup> Karolinska Institutet</span><span><sup>2</sup> SciLifeLab</span></p>
-      <p class="author-notes">* Equal contribution <span aria-hidden="true">·</span> † Now at Chai Discovery</p>
+      <p class="author-notes">* Equal contribution</p>
       <div class="hero-links">
         <a class="button primary" href="assets/lpgm-poster.pdf">Read the poster <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 14 14 4M4 4h10v10"/></svg></a>
         <a class="button secondary" href="#example">Explore an example <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 3v12m-5-5 5 5 5-5"/></svg></a>
@@ -37,7 +37,7 @@
     </section>
     <section id="framework" class="framework section wrap" aria-labelledby="framework-title">
       <div class="section-intro">
-        <div><p class="eyebrow">The framework</p><h2 id="framework-title">Let the latent<br class="desktop-break"> process evolve.</h2></div>
+        <h2 id="framework-title">The framework</h2>
         <p class="section-summary">LPGM learns a marginal generator from tractable conditional paths, even when the latent information defining those paths changes over time.</p>
       </div>
       <div class="scope" aria-label="LPGM includes static, discrete, continuous and other latent processes">
@@ -65,30 +65,66 @@
     <section id="example" class="example section" aria-labelledby="example-title">
       <div class="wrap">
         <div class="example-intro"><p class="eyebrow">One illustration</p><h2 id="example-title">Molecule generation<br class="mobile-break"> with fragment diffusion.</h2><p>Shared rotational diffusion encourages fragments to form, then assemble.</p></div>
-        <div class="demo" id="demo">
-          <div class="demo-controls" role="group" aria-label="Animation controls for both paths">
-            <button id="play-toggle" class="play-button" type="button" disabled aria-label="Play both paths"><svg class="play-symbol" viewBox="0 0 16 16" aria-hidden="true"><path d="m5 3 8 5-8 5z"/></svg><svg class="pause-symbol" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 3h3v10H4zm5 0h3v10H9z"/></svg><span data-play-label>Play</span></button>
-            <button id="restart" class="restart-button" type="button" disabled aria-label="Restart both paths from time zero" title="Restart"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 8a6 6 0 1 1 0 5M4 3v5h5"/></svg></button>
-            <label class="sr-only" for="timeline">Physical time for both paths</label>
-            <input id="timeline" type="range" min="0" max="1" step="0.0001" value="0.65" disabled aria-valuetext="t = 0.650">
-            <output id="time-readout" for="timeline">t = 0.650</output>
+        <div class="viz-stack">
+          <div class="viz-intro"><h3 id="conditional-title">Conditional paths</h3><p>Fragment frames are the latent process.</p></div>
+          <div class="demo conditional-demo" id="conditional-demo" data-atom-view="final" aria-labelledby="conditional-title">
+          <div class="demo-controls" role="group" aria-label="Conditional paths controls">
+            <button id="conditional-play" class="play-button" type="button" disabled aria-label="Play conditional paths"><svg class="play-symbol" viewBox="0 0 16 16" aria-hidden="true"><path d="m5 3 8 5-8 5z"/></svg><svg class="pause-symbol" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 3h3v10H4zm5 0h3v10H9z"/></svg><span data-play-label>Play</span></button>
+            <button id="conditional-restart" class="restart-button" type="button" disabled aria-label="Restart conditional paths from time zero" title="Restart"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 8a6 6 0 1 1 0 5M4 3v5h5"/></svg></button>
+            <label class="sr-only" for="conditional-timeline">Conditional paths time</label>
+            <input id="conditional-timeline" type="range" min="0" max="1" step="0.0001" value="0.65" disabled aria-valuetext="t = 0.650">
+            <output id="conditional-time" class="time-readout" for="conditional-timeline">t = 0.650</output>
           </div>
-          <div id="demo-status" class="demo-status" role="status">Interactive example loads as you scroll.</div>
-          <figure class="demo-panel conditional-panel">
-            <figcaption class="panel-heading"><div><p class="panel-kicker">Conditional paths</p><p class="panel-description">Fragment frames are the latent process.</p></div><span class="axes-legend" aria-label="Local frame axes: X red, Y green, Z blue"><span class="axis-x">X</span> / <span class="axis-y">Y</span> / <span class="axis-z">Z</span></span></figcaption>
-            <div class="molecule-viewport"><img id="conditional-preview" class="molecule-preview" src="assets/conditional-preview.webp" width="1200" height="400" loading="lazy" alt="A conditional molecule path with small atoms, fine bonds, and colored local fragment frames representing the latent process."><canvas id="conditional-canvas" aria-label="Interactive conditional paths with latent fragment frames"></canvas></div>
+          <div id="conditional-status" class="demo-status" role="status" hidden>Loading interactive conditional paths…</div>
+          <figure class="demo-panel" data-track="conditional-atoms">
+            <figcaption class="panel-heading"><div class="track-heading"><span class="track-number" aria-hidden="true">01</span><div><h4 class="panel-kicker">Atoms</h4><p class="panel-description">Local atom paths in fixed final frames.</p></div></div></figcaption>
+            <div class="molecule-viewport">
+              <picture class="molecule-preview" id="conditional-atoms-preview"><source media="(max-width: 600px)" srcset="assets/conditional-atoms-preview-mobile.webp"><img src="assets/conditional-atoms-preview.webp" width="794" height="340" loading="lazy" alt="Local atom paths positioned using each fragment’s fixed final rotation and translation."></picture>
+              <canvas id="conditional-atoms-canvas" aria-label="Local atom paths positioned using each fragment’s fixed final rotation and translation."></canvas>
+            </div>
           </figure>
-          <figure class="demo-panel generated-panel">
-            <figcaption class="panel-heading"><div><p class="panel-kicker">Generated sample</p><p class="panel-description">Learned marginal dynamics.</p></div><span class="inference-label">Inference</span></figcaption>
-            <div class="molecule-viewport"><img id="generated-preview" class="molecule-preview" src="assets/generated-preview.webp" width="1200" height="400" loading="lazy" alt="A generated molecule with small atoms and fine bonds, without any latent fragment frames."><canvas id="generated-canvas" aria-label="Interactive generated molecule without fragment frames"></canvas></div>
+          <figure class="demo-panel" data-track="conditional-frames">
+            <figcaption class="panel-heading"><div class="track-heading"><span class="track-number" aria-hidden="true">02</span><div><h4 class="panel-kicker">Fragment frames</h4><p class="panel-description">The latent process.</p></div></div><span class="axes-legend" aria-label="Local frame axes: X red, Y green, Z blue"><span class="axis-x">X</span> / <span class="axis-y">Y</span> / <span class="axis-z">Z</span></span></figcaption>
+            <div class="molecule-viewport">
+              <picture class="molecule-preview" id="conditional-frames-preview"><source media="(max-width: 600px)" srcset="assets/conditional-frames-preview-mobile.webp"><img src="assets/conditional-frames-preview.webp" width="794" height="340" loading="lazy" alt="The seven latent fragment frames, with their recorded translations and rotations."></picture>
+              <canvas id="conditional-frames-canvas" aria-label="The seven latent fragment frames, with their recorded translations and rotations."></canvas>
+            </div>
           </figure>
-          <div class="demo-bottom"><span>Drag horizontally to rotate</span><a href="https://murrellgroup.github.io/LPGMviz/?method=fragment&amp;sample=sample_000001">Original visualization <svg class="external-arrow" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 14 14 4M4 4h10v10"/></svg></a></div>
-          <noscript><p class="no-script">Enable JavaScript to play the paths. The images show the selected example at t = 0.65.</p></noscript>
+          <figure class="demo-panel" data-track="conditional-combined">
+            <figcaption class="panel-heading"><div class="track-heading"><span class="track-number" aria-hidden="true">03</span><div><h4 class="panel-kicker">Atoms + frames</h4></div></div><span class="axes-legend" aria-label="Local frame axes: X red, Y green, Z blue"><span class="axis-x">X</span> / <span class="axis-y">Y</span> / <span class="axis-z">Z</span></span></figcaption>
+            <div class="molecule-viewport">
+              <picture class="molecule-preview" id="conditional-combined-preview"><source media="(max-width: 600px)" srcset="assets/conditional-combined-preview-mobile.webp"><img src="assets/conditional-combined-preview.webp" width="794" height="340" loading="lazy" alt="The conditional molecule path with its latent fragment frames."></picture>
+              <canvas id="conditional-combined-canvas" aria-label="The conditional molecule path with its latent fragment frames."></canvas>
+            </div>
+          </figure>
+            <div class="demo-bottom"><span>Drag horizontally to rotate</span><span>Three views · one conditional path</span></div>
+            <noscript><p class="no-script">Enable JavaScript to play the paths. The images show sample 3 at t = 0.65.</p></noscript>
+          </div>
+          <div class="viz-intro inference-intro"><h3 id="inference-title">Inference trajectory</h3><p>Unconditional generation with the learned marginal dynamics.</p></div>
+          <div class="demo inference-demo" id="inference-demo" aria-labelledby="inference-title">
+          <div class="demo-controls" role="group" aria-label="Inference trajectory controls">
+            <button id="inference-play" class="play-button" type="button" disabled aria-label="Play inference trajectory"><svg class="play-symbol" viewBox="0 0 16 16" aria-hidden="true"><path d="m5 3 8 5-8 5z"/></svg><svg class="pause-symbol" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 3h3v10H4zm5 0h3v10H9z"/></svg><span data-play-label>Play</span></button>
+            <button id="inference-restart" class="restart-button" type="button" disabled aria-label="Restart inference trajectory from time zero" title="Restart"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 8a6 6 0 1 1 0 5M4 3v5h5"/></svg></button>
+            <label class="sr-only" for="inference-timeline">Inference trajectory time</label>
+            <input id="inference-timeline" type="range" min="0" max="1" step="0.0001" value="0.65" disabled aria-valuetext="t = 0.650">
+            <output id="inference-time" class="time-readout" for="inference-timeline">t = 0.650</output>
+          </div>
+          <div id="inference-status" class="demo-status" role="status" hidden>Loading interactive inference trajectory…</div>
+          <figure class="demo-panel" data-track="inference">
+            <figcaption class="panel-heading"><div class="track-heading"><div><h4 class="panel-kicker">Generated sample</h4></div></div></figcaption>
+            <div class="molecule-viewport">
+              <picture class="molecule-preview" id="inference-preview"><source media="(max-width: 600px)" srcset="assets/inference-preview-mobile.webp"><img src="assets/inference-preview.webp" width="794" height="340" loading="lazy" alt="The unconditional generated molecule trajectory, without fragment frames."></picture>
+              <canvas id="inference-canvas" aria-label="The unconditional generated molecule trajectory, without fragment frames."></canvas>
+            </div>
+          </figure>
+            <div class="demo-bottom"><span>Drag horizontally to rotate</span><a href="https://murrellgroup.github.io/LPGMviz/?method=fragment&amp;sample=sample_000003">Original visualization <svg class="external-arrow" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 14 14 4M4 4h10v10"/></svg></a></div>
+            <noscript><p class="no-script">Enable JavaScript to play the inference trajectory.</p></noscript>
+          </div>
         </div>
       </div>
     </section>
   </main>
   <footer class="site-footer wrap"><div><a class="footer-title" href="#">Latent Process Generator Matching</a><p>Karolinska Institutet · SciLifeLab</p></div><div class="footer-links"><a href="assets/lpgm-poster.pdf">Poster <svg class="external-arrow" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 14 14 4M4 4h10v10"/></svg></a><a href="https://github.com/MurrellGroup/LPGM">GitHub <svg class="external-arrow" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 14 14 4M4 4h10v10"/></svg></a></div></footer>
-  <script type="module" src="assets/site.js?v=2"></script>
+  <script type="module" src="assets/site.js?v=3"></script>
 </body>
 </html>

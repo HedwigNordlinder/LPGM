@@ -11,7 +11,7 @@
 </head>
 <body>
   <header><h1>Responsive preview</h1><button data-width="320" aria-pressed="false">320 px</button><button data-width="390" aria-pressed="true">390 px</button><button data-width="768" aria-pressed="false">768 px</button><button data-width="1080" aria-pressed="false">1080 px</button><output id="size">390 × 844</output><a href="../">Open project page</a></header>
-  <iframe id="page" src="../" title="LPGM project page at the selected viewport width"></iframe>
+  <iframe id="page" src="../?preview=3" title="LPGM project page at the selected viewport width"></iframe>
   <script>
     const frame = document.getElementById('page');
     const buttons = [...document.querySelectorAll('[data-width]')];
