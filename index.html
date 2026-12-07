@@ -8,10 +8,10 @@
   <meta property="og:title" content="Latent Process Generator Matching">
   <meta property="og:description" content="From static latent variables to evolving latent processes. A general framework for learning generative dynamics.">
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://murrellgroup.github.io/LPGM/">
-  <link rel="canonical" href="https://murrellgroup.github.io/LPGM/">
+  <meta property="og:url" content="https://hedwignordlinder.github.io/LPGM/">
+  <link rel="canonical" href="https://hedwignordlinder.github.io/LPGM/">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-  <link rel="stylesheet" href="assets/styles.css?v=3">
+  <link rel="stylesheet" href="assets/styles.css?v=4">
   <title>Latent Process Generator Matching</title>
 </head>
 <body>
@@ -105,7 +105,7 @@
     <section id="framework" class="framework section wrap" aria-labelledby="framework-title">
       <div class="section-intro">
         <h2 id="framework-title">The framework</h2>
-        <p class="section-summary">LPGM learns a marginal generator from tractable conditional paths, even when the latent information defining those paths changes over time.</p>
+        <p class="section-summary">LPGM uses a latent process during training to construct a probability path from noise to data. The model learns a generator in data space to reproduce its time marginals.</p>
       </div>
       <div class="scope" aria-label="LPGM includes static, discrete, continuous and other latent processes">
         <div class="scope-heading"><svg class="scope-mark" viewBox="0 0 22 22" aria-hidden="true"><path d="M4 4h7a7 7 0 0 1 0 14H4"/></svg> Latent Process Generator Matching <span class="scope-detail">Arbitrary main process · arbitrary latent process</span></div>
@@ -117,17 +117,27 @@
       </div>
       <div class="results">
         <article class="result">
-          <div class="result-heading"><span class="result-number">01</span><h3>Project the dynamics</h3></div>
+          <div class="result-heading"><span class="result-number">01</span><h3>Construct the training path</h3></div>
           <div class="equation" aria-label="X sub t equals Phi of Y sub t"><i>X</i><sub>t</sub> = Φ(<i>Y</i><sub>t</sub>)</div>
-          <p>The full process is only partly observed. Its projected generator satisfies the Kolmogorov forward equation for the observed probability path.</p>
+          <p><i>Y</i><sub>t</sub> is the latent process used during training. The map Φ gives <i>X</i><sub>t</sub>, the projected training target in data space. We choose this construction so <i>X</i><sub>0</sub> is noise and <i>X</i><sub>1</sub> follows the data distribution.</p>
         </article>
         <article class="result">
-          <div class="result-heading"><span class="result-number">02</span><h3>Match a tractable target</h3></div>
+          <div class="result-heading"><span class="result-number">02</span><h3>Relate the two generators</h3></div>
+          <div class="equation equation-compact" aria-label="F sub t of x equals the conditional expectation of F sub t superscript Y sub t of x, given X sub t equals x"><i>F</i><sub>t</sub>(<i>x</i>) = 𝔼[<i>F</i><sub>t</sub><sup><i>Y</i><sub>t</sub></sup>(<i>x</i>) | <i>X</i><sub>t</sub> = <i>x</i>]</div>
+          <p>A generator specifies infinitesimal dynamics. <i>W</i><sub>t</sub> governs <i>Y</i><sub>t</sub> in <i>Y</i>-space. Projecting its dynamics gives the tractable conditional generator target <i>F</i><sub>t</sub><sup><i>Y</i><sub>t</sub></sup>. Averaging over latent states consistent with <i>x</i> gives the marginal generator <i>F</i><sub>t</sub>(<i>x</i>) in <i>X</i>-space.</p>
+        </article>
+        <article class="result">
+          <div class="result-heading"><span class="result-number">03</span><h3>Learn the generator in X-space</h3></div>
+          <div class="equation equation-compact" aria-label="The conditional loss is the expected Bregman divergence between the conditional projected generator target and the learned generator, both evaluated at X sub t"><i>L</i><sub>cgm</sub>(θ) = 𝔼[<i>D</i>(<i>F</i><sub>t</sub><sup><i>Y</i><sub>t</sub></sup>(<i>X</i><sub>t</sub>), <i>F</i><sub>t</sub><sup>θ</sup>(<i>X</i><sub>t</sub>))]</div>
+          <p>The model <i>F</i><sub>t</sub><sup>θ</sup> takes only time <i>t</i> and the projected state <i>X</i><sub>t</sub>. The loss compares its prediction with the conditional projected generator using a Bregman divergence <i>D</i>, averaged over uniformly sampled times and corresponding latent states.</p>
+        </article>
+        <article class="result">
+          <div class="result-heading"><span class="result-number">04</span><h3>Recover the marginal dynamics</h3></div>
           <div class="equation" aria-label="Gradient of the conditional generator matching objective equals gradient of the marginal generator matching objective">∇<sub>θ</sub> <i>L</i><sub>cgm</sub> = ∇<sub>θ</sub> <i>L</i><sub>gm</sub></div>
-          <p>Conditional and marginal generator-matching objectives have the same gradient, so training can use the tractable conditional generator.</p>
+          <p><i>L</i><sub>gm</sub> would compare the model with the generally intractable marginal generator <i>F</i><sub>t</sub>. Its gradient equals that of the tractable loss <i>L</i><sub>cgm</sub>, so both train the same model. At inference, the learned generator evolves samples in <i>X</i>-space without the latent process.</p>
         </article>
       </div>
-      <p class="theory-note">These results assume suitable regularity and integrability. With uniqueness of the Kolmogorov forward equation’s solution, the optimal learned generator transports noise to data.</p>
+      <p class="theory-note">Under suitable regularity and integrability, <i>F</i><sub>t</sub> satisfies the Kolmogorov forward equation for the time marginals of <i>X</i><sub>t</sub>. If this equation has a unique solution, recovering <i>F</i><sub>t</sub> gives a process that transports noise to data.</p>
     </section>
     <section id="example" class="example section" aria-labelledby="example-title">
       <div class="wrap">

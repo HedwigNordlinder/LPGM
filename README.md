@@ -1,6 +1,8 @@
 # Latent Process Generator Matching
 
-Project page: **https://murrellgroup.github.io/LPGM/**
+Project page: **https://hedwignordlinder.github.io/LPGM/**
+
+Forked from [MurrellGroup/LPGM](https://github.com/MurrellGroup/LPGM).
 
 A small static site introducing the general LPGM framework, its theoretical results and scope, followed by one molecule-generation illustration adapted from [LPGMviz](https://github.com/MurrellGroup/LPGMviz).
 
